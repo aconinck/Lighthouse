@@ -1,0 +1,33 @@
+---
+interface Props {
+  serviceDay?: string;
+  serviceTime?: string;
+  address?: string;
+}
+
+const {
+  serviceDay = 'Every Sunday',
+  serviceTime = '10:00 AM',
+  address = '1256 Main St, Waltham, MA',
+} = Astro.props;
+
+const items = [
+  'Lighthouse Church of Boston',
+  `${serviceDay} — ${serviceTime}`,
+  address,
+  'You Are Welcome Here',
+];
+// Duplicar para loop seamless
+const track = [...items, ...items];
+---
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    {track.map((item, i) => (
+      <>
+        <span class="ticker-item">{item}</span>
+        <span class="ticker-sep">✦</span>
+      </>
+    ))}
+  </div>
+</div>

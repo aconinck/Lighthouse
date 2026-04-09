@@ -1,0 +1,79 @@
+---
+import { urlFor } from '../lib/sanity';
+
+interface SanityProgram {
+  _id: string;
+  title: string;
+  category?: string;
+  description?: string;
+  image?: any;
+  order?: number;
+}
+
+interface Props {
+  programs?: SanityProgram[];
+}
+
+const { programs = [] } = Astro.props;
+
+// Fallback para conteúdo padrão se o Sanity não estiver configurado
+const defaultPrograms = [
+  {
+    _id: 'family',
+    title: 'Family',
+    category: 'Community',
+    description: "We're a family that meets every week to talk, pray, and grow together. A safe and welcoming space for all ages.",
+    imageUrl: 'https://www.figma.com/api/mcp/asset/ba25d020-38ef-43ad-9ba8-62393e46b0da',
+  },
+  {
+    _id: 'worship',
+    title: 'Worship',
+    category: 'Sunday Service',
+    description: 'Join us every Sunday for music, prayer, and a message of hope. Everyone is welcome, no matter where you\'re from.',
+    imageUrl: 'https://www.figma.com/api/mcp/asset/9d3ead8a-7ca0-4bf8-b31d-d4cadbfd1353',
+  },
+  {
+    _id: 'kids',
+    title: 'Kids',
+    category: 'Children',
+    description: "While adults are in the main service, kids have their own space to learn about God through games, stories, and songs.",
+    imageUrl: 'https://www.figma.com/api/mcp/asset/3ddd589a-9756-4e9e-8ede-df49a7f4ddb6',
+  },
+];
+
+const displayPrograms = programs.length > 0
+  ? programs.map((p, i) => ({
+      _id: p._id,
+      title: p.title,
+      category: p.category ?? '',
+      description: p.description ?? '',
+      imageUrl: p.image
+        ? urlFor(p.image).width(800).height(1000).auto('format').url()
+        : defaultPrograms[i % 3]?.imageUrl ?? '',
+    }))
+  : defaultPrograms;
+---
+
+<section class="programs" id="programs">
+  <div class="programs-header">
+    <h2 class="section-title">Programs</h2>
+    <p class="programs-sub">Get Involved</p>
+  </div>
+
+  <div class="programs-grid">
+    {displayPrograms.map((p, i) => (
+      <div class="program-card">
+        <div class="program-img">
+          <img src={p.imageUrl} alt={p.title} loading="lazy" />
+          <div class="program-img-overlay"></div>
+          <span class="program-num">0{i + 1}</span>
+        </div>
+        <div class="program-info">
+          <p class="program-label">{p.category}</p>
+          <h3 class="program-title">{p.title}</h3>
+          <p class="program-desc">{p.description}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>

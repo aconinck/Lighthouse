@@ -1,0 +1,107 @@
+---
+import '../styles/global.css';
+
+export interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Lighthouse Church of Boston',
+  description = 'We exist to reconcile people with God through a personal relationship with Jesus. Every Sunday at 10:00 AM — 1256 Main St, Waltham, MA.',
+} = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://lighthouse.boston" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton+SC&family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <title>{title}</title>
+    <!-- Anti-flash: set theme before first paint -->
+    <script is:inline>
+      (function() {
+        try {
+          var saved = localStorage.getItem('lhc-theme');
+          var preferred = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', saved || preferred);
+        } catch(e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- Custom cursor -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-follower" id="cursorFollower"></div>
+
+    <slot />
+
+    <script>
+      // Theme toggle
+      const themeToggle = document.getElementById('themeToggle');
+      const root = document.documentElement;
+
+      function getTheme() {
+        return root.getAttribute('data-theme') || 'dark';
+      }
+      function setTheme(t: string) {
+        root.setAttribute('data-theme', t);
+        try { localStorage.setItem('lhc-theme', t); } catch(e) {}
+      }
+
+      themeToggle?.addEventListener('click', () => {
+        // Add class to enable transitions only during the switch
+        document.documentElement.classList.add('theme-switching');
+        setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+        setTimeout(() => {
+          document.documentElement.classList.remove('theme-switching');
+        }, 420);
+      });
+    </script>
+
+    <script>
+      // Custom cursor
+      const cursor = document.getElementById('cursor');
+      const follower = document.getElementById('cursorFollower');
+      let mouseX = 0, mouseY = 0;
+      let followerX = 0, followerY = 0;
+
+      document.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        cursor!.style.left = mouseX + 'px';
+        cursor!.style.top = mouseY + 'px';
+      });
+
+      function animateFollower() {
+        followerX += (mouseX - followerX) * 0.12;
+        followerY += (mouseY - followerY) * 0.12;
+        follower!.style.left = followerX + 'px';
+        follower!.style.top = followerY + 'px';
+        requestAnimationFrame(animateFollower);
+      }
+      animateFollower();
+
+      document.querySelectorAll('a, button, [data-hover]').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          cursor!.classList.add('is-hovering');
+          follower!.classList.add('is-hovering');
+        });
+        el.addEventListener('mouseleave', () => {
+          cursor!.classList.remove('is-hovering');
+          follower!.classList.remove('is-hovering');
+        });
+      });
+    </script>
+  </body>
+</html>

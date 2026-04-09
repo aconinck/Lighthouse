@@ -1,0 +1,94 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Loader from '../components/Loader.astro';
+import Navbar from '../components/Navbar.astro';
+import Hero from '../components/Hero.astro';
+import Ticker from '../components/Ticker.astro';
+import Programs from '../components/Programs.astro';
+import About from '../components/About.astro';
+import Pastor from '../components/Pastor.astro';
+import Sermons from '../components/Sermons.astro';
+import Instagram from '../components/Instagram.astro';
+import Footer from '../components/Footer.astro';
+import { getHomepageData } from '../lib/sanity';
+import { urlFor } from '../lib/sanity';
+
+// Fetch todos os dados do Sanity em paralelo no build/request
+// Se as variáveis de ambiente não estiverem configuradas, usa valores padrão
+let data: any = {};
+try {
+  data = await getHomepageData();
+} catch (e) {
+  console.warn('[index] Sanity não configurado — usando valores padrão.');
+}
+
+const s  = data.siteSettings  ?? {};
+const lc = data.liveConfig    ?? {};
+const pastors  = data.pastors  ?? [];
+const programs = data.programs ?? [];
+const sermons  = data.sermons  ?? [];
+const events   = data.events   ?? [];
+
+// Hero background: Sanity > Figma placeholder
+const heroBgUrl = s.heroBgImage
+  ? urlFor(s.heroBgImage).width(1920).height(1080).auto('format').url()
+  : 'https://www.figma.com/api/mcp/asset/f5ac6332-30bb-492e-a22d-f704c181974f';
+
+// YouTube channel ID meta tag (usado pelo live stream embed)
+const ytChannelId = '';  // Preencher após obter o channel ID
+---
+
+<Layout
+  title={s.churchName ?? 'Lighthouse Church of Boston'}
+  description={s.missionStatement?.slice(0, 160) ?? undefined}
+>
+  <!-- YouTube channel ID para o embed ao vivo -->
+  <meta name="yt-channel-id" content={ytChannelId} slot="head" />
+
+  <Loader />
+  <Navbar
+    givingUrl={s.givingUrl}
+  />
+  <main>
+    <Hero
+      tagline={s.tagline}
+      serviceDay={s.serviceDay}
+      serviceTime={s.serviceTime}
+      heroBgUrl={heroBgUrl}
+      youtubeChannelUrl={s.youtubeChannelUrl}
+      announcement={s.announcement}
+    />
+    <Ticker
+      serviceDay={s.serviceDay}
+      serviceTime={s.serviceTime}
+      address={s.address}
+    />
+    <Programs programs={programs} />
+    <About
+      missionStatement={s.missionStatement}
+      address={s.address}
+      googleMapsUrl={s.googleMapsUrl}
+      serviceDay={s.serviceDay}
+      serviceTime={s.serviceTime}
+      youtubeChannelUrl={s.youtubeChannelUrl}
+    />
+    <Pastor pastors={pastors} />
+    <Sermons sermons={sermons} />
+    <Instagram instagramHandle={s.instagramHandle} />
+  </main>
+  <Footer
+    address={s.address}
+    googleMapsUrl={s.googleMapsUrl}
+    email={s.email}
+    phone={s.phone}
+    instagramHandle={s.instagramHandle}
+    facebookUrl={s.facebookUrl}
+    youtubeChannelUrl={s.youtubeChannelUrl}
+    givingUrl={s.givingUrl}
+  />
+</Layout>
+
+<script>
+  import { init } from '../scripts/animations.js';
+  init();
+</script>

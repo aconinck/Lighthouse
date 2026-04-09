@@ -1,0 +1,81 @@
+---
+import { urlFor } from '../lib/sanity';
+import { PortableText } from '@portabletext/react'; // usado client-side se necessário
+
+interface SanityPastor {
+  _id: string;
+  name: string;
+  role?: string;
+  photo?: any;
+  bio?: any[];
+}
+
+interface Props {
+  pastors?: SanityPastor[];
+}
+
+const { pastors = [] } = Astro.props;
+
+// Usa o primeiro pastor ou fallback padrão
+const mainPastor = pastors[0] ?? null;
+const photoUrl = mainPastor?.photo
+  ? urlFor(mainPastor.photo).width(900).height(1100).auto('format').url()
+  : 'https://www.figma.com/api/mcp/asset/61f6bb24-5787-4ad5-8a32-99c04542c73d';
+
+const pastorName = mainPastor?.name ?? 'Pr. Anderson & Fernanda Carvalho';
+const pastorRole = mainPastor?.role ?? 'Lead Pastors';
+
+// Bio: pega primeiro parágrafo do rich text ou texto padrão
+const bioText = mainPastor?.bio
+  ? mainPastor.bio
+      .filter((b: any) => b._type === 'block')
+      .map((b: any) => b.children?.map((c: any) => c.text).join('') ?? '')
+      .filter(Boolean)
+  : [
+      "The Carvalhos share a heart for the diversity of God's kingdom and the beauty of worship through different cultures. Boston represents just that — so many people in need of love, so many relationships to be reconciled, so many families looking for restoration in the city.",
+      "Anderson and Fernanda lead alongside their daughters Joy and Zoe, building a community where every background and story finds a home.",
+    ];
+---
+
+<section class="pastor section" id="pastor">
+  <div class="pastor-inner">
+    <div class="pastor-img-wrap">
+      <img src={photoUrl} alt={`${pastorName} — ${pastorRole}`} loading="lazy" />
+      <span class="pastor-img-label">{pastorRole}</span>
+    </div>
+
+    <div class="pastor-text">
+      <span class="section-tag">Leadership</span>
+      <h2 class="pastor-title">
+        Meet Our<br />
+        Pastor
+      </h2>
+      <p class="pastor-name">{pastorName}</p>
+      {bioText.map((para: string) => (
+        <p class="pastor-desc">{para}</p>
+      ))}
+      <a href="#contact" class="btn-outline">Get In Touch →</a>
+    </div>
+  </div>
+
+  <!-- BIAY Banner -->
+  <div class="connect-banner" id="biay">
+    <div class="connect-banner-bg">
+      <img
+        src="https://www.figma.com/api/mcp/asset/9d3ead8a-7ca0-4bf8-b31d-d4cadbfd1353"
+        alt=""
+        loading="lazy"
+      />
+    </div>
+    <div class="connect-banner-content">
+      <h2 class="connect-banner-title">
+        Bible In<br />
+        A Year
+      </h2>
+      <p style="font-family:'Inter',sans-serif;font-size:16px;color:rgba(255,255,255,0.65);margin-bottom:28px;max-width:400px;font-weight:300;line-height:1.7;">
+        Join our community reading through the entire Bible together, one year at a time.
+      </p>
+      <a href="#" class="btn-outline">Join the Reading Plan →</a>
+    </div>
+  </div>
+</section>

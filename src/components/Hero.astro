@@ -1,0 +1,95 @@
+---
+interface Props {
+  tagline?: string;
+  serviceDay?: string;
+  serviceTime?: string;
+  heroBgUrl?: string;
+  youtubeChannelUrl?: string;
+  announcement?: string;
+}
+
+const {
+  tagline = 'Boston, Massachusetts',
+  serviceDay = 'Every Sunday',
+  serviceTime = '10:00 AM',
+  heroBgUrl = 'https://www.figma.com/api/mcp/asset/f5ac6332-30bb-492e-a22d-f704c181974f',
+  youtubeChannelUrl = 'https://www.youtube.com/@lighthousechurch.boston',
+  announcement,
+} = Astro.props;
+---
+
+{announcement && (
+  <div class="announcement-bar">
+    <span>{announcement}</span>
+  </div>
+)}
+
+<section class="hero" id="hero">
+  <div class="hero-bg">
+    <img src={heroBgUrl} alt="" fetchpriority="high" />
+  </div>
+  <div class="hero-overlay"></div>
+
+  <!-- Live Stream — ativo automaticamente via /api/livestream -->
+  <div class="hero-live" id="heroLive">
+    <div class="live-header">
+      <div class="live-badge">
+        <span class="live-badge-dot"></span>
+        Live Now
+      </div>
+      <span class="live-title">Lighthouse Church of Boston</span>
+    </div>
+    <div class="youtube-frame-wrap">
+      <iframe
+        id="liveIframe"
+        src=""
+        frameborder="0"
+        allowfullscreen
+        allow="autoplay; encrypted-media; picture-in-picture"
+        title="Lighthouse Church of Boston — Live Service"
+      ></iframe>
+    </div>
+  </div>
+
+  <!-- Conteúdo estático -->
+  <div class="hero-content" id="heroContent">
+    <p class="hero-tag">{tagline}</p>
+    <h1 class="hero-title">
+      Lighthouse<br />
+      Church of<br />
+      Boston
+    </h1>
+    <div class="hero-meta">
+      <p class="hero-service">
+        {serviceDay} — <span>{serviceTime}</span>
+      </p>
+    </div>
+    <div class="hero-cta">
+      <a href="#about" class="btn-outline">Who We Are</a>
+      <a href={youtubeChannelUrl} target="_blank" rel="noopener" class="btn-solid">
+        Watch Online
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<style>
+  .announcement-bar {
+    background: #fff;
+    color: #000;
+    text-align: center;
+    padding: 10px 20px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 900;
+  }
+</style>

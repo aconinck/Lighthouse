@@ -1,0 +1,9 @@
+{
+  "framework": "astro",
+  "crons": [
+    {
+      "path": "/api/refresh-instagram-token",
+      "schedule": "0 9 1 * *"
+    }
+  ]
+}

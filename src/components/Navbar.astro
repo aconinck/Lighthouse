@@ -1,0 +1,72 @@
+---
+// Navbar — transparent over hero, dark on scroll
+---
+
+<nav id="navbar">
+  <a href="/" class="nav-logo">
+    <img
+      src="https://www.figma.com/api/mcp/asset/fdc25066-b1ed-4591-bb94-ecfed03be4cb"
+      alt="Lighthouse Church of Boston"
+    />
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#about">Who We Are</a></li>
+    <li><a href="#values">Values</a></li>
+    <li><a href="#biay">BIAY</a></li>
+    <li><a href="#sermons">Sermons</a></li>
+    <li><a href="#calendar">Calendar</a></li>
+    <li><a href="#shop">Shop</a></li>
+  </ul>
+
+  <div class="nav-actions">
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle light/dark mode" title="Toggle light/dark mode">
+      <!-- Moon (left) -->
+      <svg class="toggle-icon toggle-icon-moon" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+      <!-- Sliding thumb -->
+      <span class="theme-toggle-thumb"></span>
+      <!-- Sun (right) -->
+      <svg class="toggle-icon toggle-icon-sun" viewBox="0 0 24 24" fill="currentColor">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <a href="#live" class="btn-live" id="liveBtn">
+      <span class="live-dot"></span>
+      Live
+    </a>
+    <a href="https://www.faithlife.com/lighthousechurchboston/giving" target="_blank" rel="noopener" class="btn-give">
+      Give
+    </a>
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <nav>
+    <a href="#about">Who We Are</a>
+    <a href="#values">Values</a>
+    <a href="#biay">BIAY</a>
+    <a href="#sermons">Sermons</a>
+    <a href="#calendar">Calendar</a>
+    <a href="#shop">Shop</a>
+  </nav>
+  <div class="mobile-menu-actions">
+    <a href="#live" class="btn-live">
+      <span class="live-dot"></span>
+      Live
+    </a>
+    <a href="https://www.faithlife.com/lighthousechurchboston/giving" target="_blank" rel="noopener" class="btn-give">
+      Give
+    </a>
+  </div>
+</div>
