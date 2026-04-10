@@ -316,8 +316,16 @@ export async function initLiveStream() {
     const heroLive   = document.getElementById('heroLive');
     const heroContent = document.getElementById('heroContent');
 
-    if (liveBtn && isLive) {
-      liveBtn.classList.add('is-live');
+    if (liveBtn) {
+      if (isLive) {
+        liveBtn.style.display = 'flex';
+        liveBtn.classList.add('is-live');
+        // also show in mobile menu
+        document.querySelectorAll('#mobileMenu .btn-live').forEach(el => {
+          el.style.display = 'flex';
+          el.classList.add('is-live');
+        });
+      }
     }
 
     if (isLive && heroLive && heroContent) {

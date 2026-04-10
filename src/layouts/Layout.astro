@@ -47,29 +47,6 @@ const {
     <slot />
 
     <script>
-      // Theme toggle
-      const themeToggle = document.getElementById('themeToggle');
-      const root = document.documentElement;
-
-      function getTheme() {
-        return root.getAttribute('data-theme') || 'dark';
-      }
-      function setTheme(t: string) {
-        root.setAttribute('data-theme', t);
-        try { localStorage.setItem('lhc-theme', t); } catch(e) {}
-      }
-
-      themeToggle?.addEventListener('click', () => {
-        // Add class to enable transitions only during the switch
-        document.documentElement.classList.add('theme-switching');
-        setTheme(getTheme() === 'dark' ? 'light' : 'dark');
-        setTimeout(() => {
-          document.documentElement.classList.remove('theme-switching');
-        }, 420);
-      });
-    </script>
-
-    <script>
       // Custom cursor
       const cursor = document.getElementById('cursor');
       const follower = document.getElementById('cursorFollower');

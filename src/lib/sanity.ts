@@ -80,15 +80,60 @@ export async function getUpcomingEvents(limit = 6) {
   `, { now });
 }
 
+export async function getTestimonials(limit = 20) {
+  return query(`
+    *[_type == "testimonial"] | order(order asc) [0...${limit}] {
+      _id, name, role, photo, text
+    }
+  `);
+}
+
+export async function getShopProducts(limit = 50) {
+  return query(`
+    *[_type == "product"] | order(featured desc, order asc) [0...${limit}] {
+      _id, name, "slug": slug.current, price, category,
+      description, image, inStock, featured
+    }
+  `);
+}
+
+export async function getShopProductBySlug(slug: string) {
+  return query(`
+    *[_type == "product" && slug.current == $slug][0] {
+      _id, name, "slug": slug.current, price, category,
+      description, image, inStock, featured
+    }
+  `, { slug });
+}
+
+export async function getRetreats(limit = 20) {
+  return query(`
+    *[_type == "retreat"] | order(date asc) [0...${limit}] {
+      _id, title, "slug": slug.current, date, endDate,
+      location, price, description, image, capacity, soldOut, ticketUrl, featured
+    }
+  `);
+}
+
+export async function getRetreatBySlug(slug: string) {
+  return query(`
+    *[_type == "retreat" && slug.current == $slug][0] {
+      _id, title, "slug": slug.current, date, endDate,
+      location, price, description, image, capacity, soldOut, ticketUrl, featured
+    }
+  `, { slug });
+}
+
 export async function getHomepageData() {
   if (!isSanityConfigured) return {};
-  const [siteSettings, liveConfig, pastors, programs, sermons, events] = await Promise.all([
+  const [siteSettings, liveConfig, pastors, programs, sermons, events, testimonials] = await Promise.all([
     getSiteSettings(),
     getLiveConfig(),
     getPastors(),
     getPrograms(),
     getRecentSermons(4),
     getUpcomingEvents(6),
+    getTestimonials(16),
   ]);
-  return { siteSettings, liveConfig, pastors, programs, sermons, events };
+  return { siteSettings, liveConfig, pastors, programs, sermons, events, testimonials };
 }

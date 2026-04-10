@@ -6,8 +6,9 @@ import Hero from '../components/Hero.astro';
 import Ticker from '../components/Ticker.astro';
 import Programs from '../components/Programs.astro';
 import About from '../components/About.astro';
+import Values from '../components/Values.astro';
 import Pastor from '../components/Pastor.astro';
-import Sermons from '../components/Sermons.astro';
+import Testimonials from '../components/Testimonials.astro';
 import Instagram from '../components/Instagram.astro';
 import Footer from '../components/Footer.astro';
 import { getHomepageData } from '../lib/sanity';
@@ -24,10 +25,11 @@ try {
 
 const s  = data.siteSettings  ?? {};
 const lc = data.liveConfig    ?? {};
-const pastors  = data.pastors  ?? [];
-const programs = data.programs ?? [];
-const sermons  = data.sermons  ?? [];
-const events   = data.events   ?? [];
+const pastors       = data.pastors       ?? [];
+const programs      = data.programs      ?? [];
+const sermons       = data.sermons       ?? [];
+const events        = data.events        ?? [];
+const testimonials  = data.testimonials  ?? [];
 
 // Hero background: Sanity > Figma placeholder
 const heroBgUrl = s.heroBgImage
@@ -72,8 +74,9 @@ const ytChannelId = '';  // Preencher após obter o channel ID
       serviceTime={s.serviceTime}
       youtubeChannelUrl={s.youtubeChannelUrl}
     />
+    <Values />
     <Pastor pastors={pastors} />
-    <Sermons sermons={sermons} />
+    <Testimonials testimonials={testimonials} />
     <Instagram instagramHandle={s.instagramHandle} />
   </main>
   <Footer

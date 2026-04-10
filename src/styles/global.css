@@ -298,7 +298,8 @@ button { cursor: none; border: none; background: none; }
 [data-theme="light"] .toggle-icon-sun  { color: #000; }
 
 .btn-live {
-  display: flex; align-items: center; gap: 8px;
+  display: none; /* hidden until JS confirms live */
+  align-items: center; gap: 8px;
   font-family: var(--font-heading);
   font-size: 14px; font-weight: 600;
   letter-spacing: 0.12em; text-transform: uppercase;
@@ -561,42 +562,59 @@ button { cursor: none; border: none; background: none; }
   display: grid; grid-template-columns: repeat(3, 1fr);
   gap: 24px; max-width: var(--container-max); margin: 0 auto;
 }
-.program-card { display: flex; flex-direction: column; gap: 20px; cursor: pointer; }
+.program-card {
+  position: relative; aspect-ratio: 3/4; overflow: hidden;
+  cursor: pointer; background: var(--bg-3);
+}
 .program-img {
-  position: relative; aspect-ratio: 3/4; overflow: hidden; background: var(--bg-3);
+  position: absolute; inset: 0;
 }
 .program-img img {
   width: 100%; height: 100%; object-fit: cover;
-  filter: grayscale(100%) brightness(0.8);
-  transform: scale(1.02);
+  filter: grayscale(100%) brightness(0.75);
+  transform: scale(1.04);
+  transition: transform 0.6s ease, filter 0.5s ease;
 }
 .program-card:hover .program-img img {
-  transform: scale(1.08); filter: grayscale(60%) brightness(0.9);
+  transform: scale(1.12); filter: grayscale(30%) brightness(0.85);
 }
 .program-img-overlay {
   position: absolute; inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 60%);
+  background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.2) 55%, transparent 100%);
+  transition: opacity 0.4s ease;
 }
+.program-card:hover .program-img-overlay { opacity: 0.85; }
 .program-num {
   position: absolute; top: 20px; left: 20px;
   font-family: var(--font-heading); font-size: 11px; letter-spacing: 0.2em;
-  color: rgba(255,255,255,0.45);
+  color: rgba(255,255,255,0.45); z-index: 2;
 }
-.program-info { padding: 0 4px; }
+.program-info {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 28px 24px 24px;
+  transform: translateY(18px);
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.25,0.46,0.45,0.94), opacity 0.4s ease;
+  z-index: 2;
+}
+.program-card:hover .program-info {
+  transform: translateY(0);
+  opacity: 1;
+}
 .program-label {
-  font-family: var(--font-heading); font-size: 13px; font-weight: 500;
-  letter-spacing: 0.2em; text-transform: uppercase;
-  color: var(--text-muted); margin-bottom: 8px;
+  font-family: var(--font-heading); font-size: 11px; font-weight: 500;
+  letter-spacing: 0.22em; text-transform: uppercase;
+  color: rgba(255,255,255,0.55); margin-bottom: 8px;
 }
 .program-title {
   font-family: var(--font-display);
-  font-size: clamp(28px, 3.5vw, 44px);
-  text-transform: uppercase; color: var(--card-text);
-  line-height: 0.95; margin-bottom: 12px;
+  font-size: clamp(26px, 3vw, 40px);
+  text-transform: uppercase; color: #fff;
+  line-height: 0.95; margin-bottom: 10px;
 }
 .program-desc {
-  font-family: var(--font-body); font-size: 15px;
-  line-height: 1.6; color: var(--card-sub); font-weight: 300;
+  font-family: var(--font-body); font-size: 14px;
+  line-height: 1.55; color: rgba(255,255,255,0.65); font-weight: 300;
 }
 
 /* ── About ────────────────────────────────────────────────── */
@@ -667,12 +685,13 @@ button { cursor: none; border: none; background: none; }
 /* ── Pastor ───────────────────────────────────────────────── */
 .pastor {
   background: var(--section-bg);
-  padding: clamp(64px, 10vw, 120px) var(--container-pad);
+  padding: 0;
 }
 .pastor-inner {
   max-width: var(--container-max); margin: 0 auto;
   display: grid; grid-template-columns: 1.1fr 0.9fr;
   gap: clamp(40px, 6vw, 80px); align-items: center;
+  padding: clamp(64px, 10vw, 120px) var(--container-pad);
 }
 .pastor-img-wrap { position: relative; aspect-ratio: 4/5; overflow: hidden; }
 .pastor-img-wrap img {
@@ -841,18 +860,44 @@ button { cursor: none; border: none; background: none; }
 }
 
 @media (max-width: 768px) {
+  /* Navbar */
   .nav-links { display: none; }
   .btn-give { display: none; }
   .hamburger { display: flex; }
-  .programs-grid { grid-template-columns: 1fr; max-width: 480px; }
+
+  /* Programs — always show info on touch */
+  .programs-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .program-info { transform: translateY(0) !important; opacity: 1 !important; }
+  .program-card { aspect-ratio: 2/3; }
+
+  /* Sections */
   .instagram-grid { grid-template-columns: repeat(3, 1fr); }
   .footer-top { grid-template-columns: 1fr; }
   .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
   .instagram-header { flex-direction: column; gap: 12px; }
+  .sermons-header { flex-direction: column; align-items: flex-start; gap: 16px; }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 540px) {
+  /* Programs — single column on small phones */
+  .programs-grid { grid-template-columns: 1fr; gap: 16px; max-width: 360px; margin: 0 auto; }
+  .program-card { aspect-ratio: 3/2; }
+
+  /* Testimonials */
+  .testi-card { width: 240px; }
+
+  /* Instagram */
   .instagram-grid { grid-template-columns: repeat(2, 1fr); }
+
+  /* Hero */
   .hero-cta { flex-direction: column; }
   .btn-outline, .btn-solid { text-align: center; }
+}
+
+/* ── Touch devices: disable custom cursor ─────────────────── */
+@media (hover: none) and (pointer: coarse) {
+  body { cursor: auto; }
+  button { cursor: pointer; }
+  a { cursor: pointer; }
+  .cursor, .cursor-follower { display: none !important; }
 }

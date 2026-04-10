@@ -67,11 +67,11 @@ const displayPrograms = programs.length > 0
           <img src={p.imageUrl} alt={p.title} loading="lazy" />
           <div class="program-img-overlay"></div>
           <span class="program-num">0{i + 1}</span>
-        </div>
-        <div class="program-info">
-          <p class="program-label">{p.category}</p>
-          <h3 class="program-title">{p.title}</h3>
-          <p class="program-desc">{p.description}</p>
+          <div class="program-info">
+            <p class="program-label">{p.category}</p>
+            <h3 class="program-title">{p.title}</h3>
+            <p class="program-desc">{p.description}</p>
+          </div>
         </div>
       </div>
     ))}

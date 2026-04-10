@@ -1,0 +1,279 @@
+---
+import { urlFor } from '../lib/sanity';
+
+interface SanityTestimonial {
+  _id: string;
+  name: string;
+  role?: string;
+  photo?: any;
+  text: string;
+}
+
+interface Props {
+  testimonials?: SanityTestimonial[];
+}
+
+const { testimonials = [] } = Astro.props;
+
+const fallback = [
+  {
+    _id: '1',
+    name: 'Maria Costa',
+    role: 'Membro desde 2021',
+    photo: null,
+    photoUrl: 'https://i.pravatar.cc/150?img=5',
+    text: 'A Lighthouse encontrou meu coração quando eu mais precisava. Essa comunidade me mostrou o que é amor genuíno e me ajudou a reconstruir minha fé depois de anos longe de Deus.',
+  },
+  {
+    _id: '2',
+    name: 'James Thompson',
+    role: 'Small Group Leader',
+    photo: null,
+    photoUrl: 'https://i.pravatar.cc/150?img=12',
+    text: "I came to Boston without knowing anyone. Within weeks, this church became my family. The Sunday messages speak straight to my heart every single week.",
+  },
+  {
+    _id: '3',
+    name: 'Ana Ribeiro',
+    role: 'Voluntária',
+    photo: null,
+    photoUrl: 'https://i.pravatar.cc/150?img=9',
+    text: 'Vim a Boston para estudar e acabei encontrando muito mais — uma família, um propósito, e uma fé que transformou absolutamente tudo na minha vida.',
+  },
+  {
+    _id: '4',
+    name: 'David Mensah',
+    role: 'Membro desde 2022',
+    photo: null,
+    photoUrl: 'https://i.pravatar.cc/150?img=15',
+    text: "As a first-generation immigrant, I struggled to find community. Lighthouse welcomed me with open arms. This church reflects the true beauty of God's kingdom.",
+  },
+  {
+    _id: '5',
+    name: 'Carolina Lima',
+    role: 'Mãe de família',
+    photo: null,
+    photoUrl: 'https://i.pravatar.cc/150?img=20',
+    text: 'Minha família estava passando por um momento muito difícil. O apoio que recebemos da Lighthouse foi sobrenatural. Hoje meu casamento foi restaurado e minha família está mais unida do que nunca.',
+  },
+  {
+    _id: '6',
+    name: 'Michael Chen',
+    role: 'Voluntário',
+    photo: null,
+    photoUrl: 'https://i.pravatar.cc/150?img=33',
+    text: "I was skeptical about church for years. A friend brought me to a Sunday service and I've never looked back. This place is honest, real, and full of love.",
+  },
+  {
+    _id: '7',
+    name: 'Priya Nair',
+    role: 'Membro desde 2023',
+    photo: null,
+    photoUrl: 'https://i.pravatar.cc/150?img=47',
+    text: "Coming from a different faith background, I felt so welcomed here. No judgment, just grace. This is what I believe a church should feel like — a true lighthouse in a city.",
+  },
+  {
+    _id: '8',
+    name: 'Lucas Oliveira',
+    role: 'Jovem líder',
+    photo: null,
+    photoUrl: 'https://i.pravatar.cc/150?img=52',
+    text: 'Cheguei a Boston com 23 anos sem direção nenhuma. A Lighthouse me deu propósito, amizades de verdade e uma fé que me motiva todo dia a ser tudo que fui criado para ser.',
+  },
+];
+
+const displayTestimonials = testimonials.length > 0
+  ? testimonials.map(t => ({
+      ...t,
+      photoUrl: t.photo
+        ? urlFor(t.photo).width(150).height(150).auto('format').url()
+        : `https://i.pravatar.cc/150?img=1`,
+    }))
+  : fallback;
+
+// Split into two rows
+const mid = Math.ceil(displayTestimonials.length / 2);
+const row1 = displayTestimonials.slice(0, mid);
+const row2 = displayTestimonials.slice(mid);
+// If odd number, row2 gets one fewer — pad with first items
+const row2padded = row2.length >= 3 ? row2 : [...row2, ...row1.slice(0, 3 - row2.length)];
+---
+
+<section class="testimonials section" id="testimonials">
+  <div class="container">
+    <div class="testi-header">
+      <div>
+        <span class="section-tag">Community</span>
+        <h2 class="section-title">What God<br />Has Done</h2>
+      </div>
+    </div>
+  </div>
+
+  <div class="testi-rows">
+    <!-- Row 1: scrolls left -->
+    <div class="testi-row" aria-hidden="true">
+      <div class="testi-track testi-track--left" id="testiRow1">
+        {row1.map((t) => (
+          <div class="testi-card">
+            <div class="testi-top">
+              <img class="testi-avatar" src={t.photoUrl} alt={t.name} loading="lazy" />
+              <div>
+                <p class="testi-name">{t.name}</p>
+                {t.role && <p class="testi-role">{t.role}</p>}
+              </div>
+            </div>
+            <p class="testi-text">{t.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Row 2: scrolls right -->
+    <div class="testi-row" aria-hidden="true">
+      <div class="testi-track testi-track--right" id="testiRow2">
+        {row2padded.map((t) => (
+          <div class="testi-card">
+            <div class="testi-top">
+              <img class="testi-avatar" src={t.photoUrl} alt={t.name} loading="lazy" />
+              <div>
+                <p class="testi-name">{t.name}</p>
+                {t.role && <p class="testi-role">{t.role}</p>}
+              </div>
+            </div>
+            <p class="testi-text">{t.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .testimonials {
+    background: var(--section-bg);
+    padding-top: clamp(64px, 10vw, 120px);
+    padding-bottom: clamp(64px, 10vw, 120px);
+    overflow: hidden;
+  }
+
+  .testi-header {
+    margin-bottom: clamp(40px, 5vw, 64px);
+  }
+
+  /* ── Rows ─────────────────────────────────────────────────── */
+  .testi-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .testi-row {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+  }
+
+  .testi-track {
+    display: flex;
+    gap: 16px;
+    width: max-content;
+    padding: 6px 0;
+  }
+
+  .testi-track--left  { animation: scrollLeft  52s linear infinite; }
+  .testi-track--right { animation: scrollRight 46s linear infinite; }
+
+  .testi-row:hover .testi-track { animation-play-state: paused; }
+
+  @keyframes scrollLeft {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  @keyframes scrollRight {
+    from { transform: translateX(-50%); }
+    to   { transform: translateX(0); }
+  }
+
+  /* ── Card ─────────────────────────────────────────────────── */
+  .testi-card {
+    width: 300px;
+    flex-shrink: 0;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Subtle scatter rotation per nth-child */
+  .testi-card:nth-child(4n+1) { transform: rotate(-0.6deg); }
+  .testi-card:nth-child(4n+2) { transform: rotate(0.4deg); }
+  .testi-card:nth-child(4n+3) { transform: rotate(-0.3deg); }
+  .testi-card:nth-child(4n+4) { transform: rotate(0.7deg); }
+
+  .testi-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .testi-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    filter: grayscale(30%);
+  }
+
+  .testi-name {
+    font-family: var(--font-heading);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .testi-role {
+    font-family: var(--font-body);
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+  }
+
+  .testi-text {
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text-muted);
+    font-weight: 300;
+    font-style: italic;
+  }
+
+  @media (max-width: 640px) {
+    .testi-card { width: 260px; padding: 18px 20px; }
+    .testi-name { font-size: 13px; }
+    .testi-text { font-size: 13px; }
+    /* Only show one row on very small screens */
+    .testi-rows { gap: 12px; }
+  }
+
+  @media (max-width: 400px) {
+    .testi-card { width: 230px; }
+  }
+</style>
+
+<script>
+  // Duplicate cards in each row for seamless infinite loop
+  ['testiRow1', 'testiRow2'].forEach(id => {
+    const track = document.getElementById(id);
+    if (!track || track.children.length === 0) return;
+    const originals = Array.from(track.children);
+    originals.forEach(card => track.appendChild(card.cloneNode(true)));
+  });
+</script>

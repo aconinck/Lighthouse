@@ -1,0 +1,377 @@
+---
+export const prerender = false;
+
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import { products as fallbackProducts, retreats as fallbackRetreats } from '../../data/products';
+import { getShopProducts, getRetreats, isSanityConfigured, urlFor } from '../../lib/sanity';
+
+// Fetch from Sanity if configured, otherwise use static fallback
+let displayProducts = fallbackProducts;
+let displayRetreats = fallbackRetreats;
+
+if (isSanityConfigured) {
+  try {
+    const [sanityProducts, sanityRetreats] = await Promise.all([
+      getShopProducts(),
+      getRetreats(),
+    ]);
+    if (sanityProducts?.length) {
+      displayProducts = sanityProducts.map((p: any) => ({
+        ...p,
+        image: p.image ? urlFor(p.image).width(800).height(1000).auto('format').url() : fallbackProducts[0].image,
+      }));
+    }
+    if (sanityRetreats?.length) {
+      displayRetreats = sanityRetreats.map((r: any) => ({
+        ...r,
+        image: r.image ? urlFor(r.image).width(800).height(600).auto('format').url() : fallbackRetreats[0]?.image,
+      }));
+    }
+  } catch (e) {
+    // Use fallback
+  }
+}
+
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+}
+---
+
+<Layout title="Shop — Lighthouse Church of Boston" description="Official Lighthouse Church merchandise and retreat tickets.">
+  <Navbar />
+  <main class="shop-main">
+    <div class="shop-hero">
+      <div class="container">
+        <span class="section-tag">Merch & Events</span>
+        <h1 class="shop-title">Shop</h1>
+      </div>
+    </div>
+
+    <!-- ── Products ──────────────────────────────────────── -->
+    <div class="shop-section container">
+      <div class="shop-section-header">
+        <h2 class="shop-section-title">Merchandise</h2>
+      </div>
+      <div class="shop-grid">
+        {displayProducts.map(p => (
+          <a href={`/shop/${p.slug}`} class="product-card">
+            <div class="product-img">
+              <img src={p.image} alt={p.name} loading="lazy" />
+              <div class="product-img-overlay"></div>
+              {p.inStock === false && <span class="product-badge">Sold Out</span>}
+            </div>
+            <div class="product-info">
+              <p class="product-category">{p.category}</p>
+              <h2 class="product-name">{p.name}</h2>
+              <p class="product-price">{p.price === 0 ? 'Free' : `$${p.price}`}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- ── Retreats & Events ──────────────────────────────── -->
+    {displayRetreats.length > 0 && (
+      <div class="shop-section container">
+        <div class="shop-section-header shop-section-header--retreats">
+          <div>
+            <span class="section-tag">Tickets</span>
+            <h2 class="shop-section-title">Retreats & Events</h2>
+          </div>
+          <p class="shop-section-sub">Register and pay your spot directly through our booking links.</p>
+        </div>
+        <div class="retreat-grid">
+          {displayRetreats.map(r => (
+            <a
+              href={r.ticketUrl ?? `/shop/retreat/${r.slug}`}
+              target={r.ticketUrl ? '_blank' : undefined}
+              rel={r.ticketUrl ? 'noopener' : undefined}
+              class={`retreat-card ${r.soldOut ? 'retreat-card--soldout' : ''}`}
+            >
+              <div class="retreat-img">
+                {r.image && <img src={r.image} alt={r.title} loading="lazy" />}
+                <div class="retreat-img-overlay"></div>
+                {r.soldOut && <span class="retreat-badge">Sold Out</span>}
+                {r.featured && !r.soldOut && <span class="retreat-badge retreat-badge--featured">Featured</span>}
+              </div>
+              <div class="retreat-info">
+                <div class="retreat-meta-top">
+                  <span class="retreat-date">{formatDate(r.date)}</span>
+                  {r.location && <span class="retreat-location">{r.location}</span>}
+                </div>
+                <h3 class="retreat-title">{r.title}</h3>
+                <p class="retreat-desc">{r.description?.slice(0, 120)}{r.description && r.description.length > 120 ? '…' : ''}</p>
+                <div class="retreat-footer">
+                  <span class="retreat-price">{r.price === 0 ? 'Free' : `$${r.price} / person`}</span>
+                  <span class="retreat-cta">{r.soldOut ? 'Sold Out' : r.ticketUrl ? 'Buy Ticket ↗' : 'Learn More →'}</span>
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .shop-main {
+    background: var(--section-bg);
+    min-height: 100vh;
+    padding-top: 80px;
+  }
+
+  .shop-hero {
+    padding: clamp(64px, 8vw, 100px) var(--container-pad) clamp(32px, 4vw, 48px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .shop-hero .section-tag { color: var(--text-muted); }
+
+  .shop-title {
+    font-family: var(--font-display);
+    font-size: clamp(64px, 14vw, 180px);
+    text-transform: uppercase;
+    color: var(--text);
+    line-height: 0.88;
+    letter-spacing: -0.02em;
+    margin-top: 12px;
+  }
+
+  /* ── Sections ─────────────────────────────────────────── */
+  .shop-section {
+    padding-top: clamp(48px, 6vw, 80px);
+    padding-bottom: clamp(48px, 6vw, 80px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .shop-section:last-child { border-bottom: none; padding-bottom: clamp(80px, 10vw, 140px); }
+
+  .shop-section-header {
+    margin-bottom: clamp(32px, 4vw, 52px);
+  }
+
+  .shop-section-header--retreats {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .shop-section-title {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 5vw, 60px);
+    text-transform: uppercase;
+    color: var(--text);
+    line-height: 0.92;
+    margin-top: 12px;
+  }
+
+  .shop-section-sub {
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 300;
+    max-width: 300px;
+    text-align: right;
+    line-height: 1.55;
+  }
+
+  /* ── Product grid ─────────────────────────────────────── */
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .product-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .product-img {
+    position: relative;
+    aspect-ratio: 3/4;
+    overflow: hidden;
+    background: var(--bg-3);
+  }
+
+  .product-img img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: grayscale(80%) brightness(0.85);
+    transform: scale(1.02);
+    transition: transform 0.6s ease, filter 0.5s ease;
+  }
+
+  .product-card:hover .product-img img {
+    transform: scale(1.08);
+    filter: grayscale(25%) brightness(0.95);
+  }
+
+  .product-img-overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.12);
+    transition: background 0.3s ease;
+  }
+
+  .product-card:hover .product-img-overlay { background: rgba(0,0,0,0); }
+
+  .product-badge {
+    position: absolute; bottom: 16px; left: 16px;
+    font-family: var(--font-heading); font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    background: rgba(0,0,0,0.75); color: #fff;
+    padding: 4px 10px;
+  }
+
+  .product-info { padding: 0 2px; }
+
+  .product-category {
+    font-family: var(--font-heading); font-size: 11px;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 6px;
+  }
+
+  .product-name {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2.5vw, 30px);
+    text-transform: uppercase; color: var(--text);
+    line-height: 1; margin-bottom: 6px;
+    transition: opacity 0.2s ease;
+  }
+
+  .product-card:hover .product-name { opacity: 0.6; }
+
+  .product-price {
+    font-family: var(--font-heading); font-size: 14px;
+    font-weight: 500; color: var(--text-muted); letter-spacing: 0.04em;
+  }
+
+  /* ── Retreat grid ─────────────────────────────────────── */
+  .retreat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+
+  .retreat-card {
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    cursor: pointer;
+  }
+
+  .retreat-card--soldout { opacity: 0.55; pointer-events: none; }
+
+  .retreat-img {
+    position: relative;
+    aspect-ratio: 16/9;
+    overflow: hidden;
+    background: var(--bg-3);
+  }
+
+  .retreat-img img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: grayscale(70%) brightness(0.8);
+    transform: scale(1.02);
+    transition: transform 0.6s ease, filter 0.5s ease;
+  }
+
+  .retreat-card:hover .retreat-img img {
+    transform: scale(1.06);
+    filter: grayscale(30%) brightness(0.9);
+  }
+
+  .retreat-img-overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.3);
+    transition: background 0.3s ease;
+  }
+
+  .retreat-card:hover .retreat-img-overlay { background: rgba(0,0,0,0.15); }
+
+  .retreat-badge {
+    position: absolute; top: 16px; left: 16px;
+    font-family: var(--font-heading); font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    background: rgba(0,0,0,0.75); color: #fff;
+    padding: 4px 10px;
+  }
+
+  .retreat-badge--featured { background: var(--text); color: var(--section-bg); }
+
+  .retreat-info { display: flex; flex-direction: column; gap: 8px; }
+
+  .retreat-meta-top {
+    display: flex; gap: 12px; align-items: center;
+    font-family: var(--font-heading); font-size: 11px;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .retreat-location::before { content: '·'; margin-right: 12px; }
+
+  .retreat-title {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 3vw, 40px);
+    text-transform: uppercase; color: var(--text);
+    line-height: 0.95;
+    transition: opacity 0.2s ease;
+  }
+
+  .retreat-card:hover .retreat-title { opacity: 0.65; }
+
+  .retreat-desc {
+    font-family: var(--font-body); font-size: 14px;
+    color: var(--text-muted); font-weight: 300; line-height: 1.6;
+  }
+
+  .retreat-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    margin-top: 4px;
+  }
+
+  .retreat-price {
+    font-family: var(--font-heading); font-size: 14px;
+    font-weight: 600; color: var(--text); letter-spacing: 0.06em;
+  }
+
+  .retreat-cta {
+    font-family: var(--font-heading); font-size: 12px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--text-muted);
+    transition: color 0.2s ease;
+  }
+
+  .retreat-card:hover .retreat-cta { color: var(--text); }
+
+  /* ── Responsive ───────────────────────────────────────── */
+  @media (max-width: 900px) {
+    .shop-grid { grid-template-columns: repeat(2, 1fr); }
+    .retreat-grid { grid-template-columns: 1fr; }
+    .shop-section-header--retreats { flex-direction: column; align-items: flex-start; }
+    .shop-section-sub { text-align: left; max-width: 100%; }
+  }
+
+  @media (max-width: 640px) {
+    .shop-title { font-size: clamp(56px, 18vw, 100px); }
+    .shop-section-title { font-size: clamp(28px, 8vw, 48px); }
+    .shop-section { padding-top: 40px; padding-bottom: 40px; }
+  }
+
+  @media (max-width: 480px) {
+    .shop-grid { grid-template-columns: 1fr; max-width: 320px; }
+    .retreat-footer { flex-direction: column; align-items: flex-start; gap: 8px; }
+  }
+</style>

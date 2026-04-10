@@ -55,6 +55,21 @@ export default defineConfig({
             S.listItem()
               .title('📦 Programas')
               .child(S.documentTypeList('program').title('Programas')),
+
+            S.listItem()
+              .title('💬 Testemunhos')
+              .child(S.documentTypeList('testimonial').title('Testemunhos')),
+
+            S.divider(),
+
+            // ── Loja ────────────────────────────────────────────────
+            S.listItem()
+              .title('🛍️ Loja — Produtos')
+              .child(S.documentTypeList('product').title('Produtos')),
+
+            S.listItem()
+              .title('⛺ Loja — Retiros & Eventos')
+              .child(S.documentTypeList('retreat').title('Retiros & Eventos')),
           ]),
     }),
     visionTool(), // Query playground (GROQ) — útil para desenvolvedores

@@ -1,0 +1,201 @@
+---
+const values = [
+  {
+    num: '01',
+    name: 'Worship',
+    descriptors: ['Christ-Centered', 'Spirit-Filled', 'Heavenly Connected', 'Biblically Grounded'],
+  },
+  {
+    num: '02',
+    name: 'Community',
+    descriptors: ['Radically Welcoming', 'Deeply Rooted', 'Every Culture', 'One Family'],
+  },
+  {
+    num: '03',
+    name: 'Mission',
+    descriptors: ['Boston & Beyond', 'Lives Transformed', 'Gospel-Driven', 'Kingdom-Minded'],
+  },
+  {
+    num: '04',
+    name: 'Discipleship',
+    descriptors: ['Growing Together', 'Word & Prayer', 'Mentorship', 'Becoming All You Were Made to Be'],
+  },
+];
+---
+
+<section class="values" id="values">
+  <div class="values-intro container">
+    <span class="section-tag">What We Stand For</span>
+  </div>
+
+  <div class="values-list">
+    {values.map((v) => (
+      <div class="value-item">
+        <div class="value-rule-wrap">
+          <div class="value-rule"></div>
+        </div>
+        <div class="value-body container">
+          <span class="value-num">//{v.num}</span>
+          <h2 class="value-name">{v.name}</h2>
+          <ul class="value-descriptors">
+            {v.descriptors.map((d) => (
+              <li>{d}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="value-rule-wrap container">
+    <div class="value-rule value-rule--last"></div>
+  </div>
+</section>
+
+<style>
+  .values {
+    background: #000;
+    padding: clamp(64px, 10vw, 120px) 0 0;
+    overflow: hidden;
+  }
+
+  .values-intro {
+    margin-bottom: 48px;
+  }
+
+  .values-intro .section-tag {
+    color: rgba(255,255,255,0.4);
+  }
+
+  .value-item {
+    padding: 0 0 0;
+  }
+
+  .value-rule-wrap {
+    padding: 0 var(--container-pad);
+    max-width: calc(var(--container-max) + var(--container-pad) * 2);
+    margin: 0 auto;
+  }
+
+  .value-rule {
+    height: 1px;
+    background: rgba(255,255,255,0.12);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  .value-rule--last {
+    margin-top: 0;
+  }
+
+  .value-body {
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    align-items: baseline;
+    gap: 0 40px;
+    padding-top: clamp(28px, 4vw, 52px);
+    padding-bottom: clamp(28px, 4vw, 52px);
+    overflow: hidden;
+  }
+
+  .value-num {
+    font-family: var(--font-heading);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: rgba(255,255,255,0.35);
+    text-transform: uppercase;
+    padding-top: 6px;
+  }
+
+  .value-name {
+    font-family: var(--font-display);
+    font-size: clamp(52px, 9vw, 130px);
+    text-transform: uppercase;
+    color: #fff;
+    line-height: 0.88;
+    letter-spacing: -0.01em;
+    transform: translateX(80px);
+    opacity: 0;
+  }
+
+  .value-descriptors {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: right;
+    padding-top: 4px;
+    opacity: 0;
+  }
+
+  .value-descriptors li {
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 0.04em;
+  }
+
+  @media (max-width: 900px) {
+    .value-body {
+      grid-template-columns: 48px 1fr;
+      gap: 0 20px;
+    }
+    .value-descriptors {
+      grid-column: 1 / -1;
+      text-align: left;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      padding-bottom: 8px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .value-body {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .value-num { font-size: 10px; }
+    .value-name { font-size: clamp(42px, 14vw, 72px); }
+    .value-descriptors {
+      grid-column: 1;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+    }
+    .value-descriptors li { font-size: 12px; }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  document.querySelectorAll('.value-item').forEach((item) => {
+    const rule = item.querySelector('.value-rule') as HTMLElement;
+    const name = item.querySelector('.value-name') as HTMLElement;
+    const desc = item.querySelector('.value-descriptors') as HTMLElement;
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: item,
+        start: 'top 82%',
+      }
+    });
+
+    tl.to(rule, { scaleX: 1, duration: 0.7, ease: 'power3.inOut' })
+      .to(name, { x: 0, opacity: 1, duration: 0.85, ease: 'power4.out' }, '-=0.3')
+      .to(desc, { opacity: 1, duration: 0.6, ease: 'power3.out' }, '-=0.5');
+  });
+
+  // last rule
+  const lastRule = document.querySelector('.value-rule--last') as HTMLElement;
+  if (lastRule) {
+    gsap.to(lastRule, {
+      scaleX: 1, duration: 0.7, ease: 'power3.inOut',
+      scrollTrigger: { trigger: lastRule, start: 'top 90%' }
+    });
+  }
+</script>

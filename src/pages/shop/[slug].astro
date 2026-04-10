@@ -1,0 +1,246 @@
+---
+export const prerender = false;
+
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import { products as fallbackProducts, getProduct } from '../../data/products';
+import { getShopProductBySlug, isSanityConfigured, urlFor } from '../../lib/sanity';
+
+const { slug } = Astro.params;
+
+let product: any = null;
+
+// Try Sanity first
+if (isSanityConfigured) {
+  try {
+    const sanityProduct = await getShopProductBySlug(slug!);
+    if (sanityProduct) {
+      product = {
+        ...sanityProduct,
+        image: sanityProduct.image
+          ? urlFor(sanityProduct.image).width(900).height(1100).auto('format').url()
+          : '',
+      };
+    }
+  } catch (e) { /* fall through */ }
+}
+
+// Fallback to static data
+if (!product) {
+  const staticProduct = getProduct(slug!);
+  if (staticProduct) product = staticProduct;
+}
+
+if (!product) return Astro.redirect('/shop');
+---
+
+<Layout
+  title={`${product.name} — Lighthouse Church Shop`}
+  description={product.description}
+>
+  <Navbar />
+  <main class="product-main">
+    <div class="product-inner container">
+      <div class="product-img-wrap">
+        <img src={product.image} alt={product.name} loading="eager" />
+      </div>
+
+      <div class="product-detail">
+        <a href="/shop" class="back-link">← Back to Shop</a>
+        <p class="product-category">{product.category}</p>
+        <h1 class="product-name">{product.name}</h1>
+        <p class="product-price">${product.price}</p>
+        <p class="product-desc">{product.description}</p>
+
+        <div class="product-actions">
+          {product.inStock === false ? (
+            <button class="btn-cart btn-cart--soldout" disabled>Sold Out</button>
+          ) : (
+            <button class="btn-cart" disabled>Coming Soon</button>
+          )}
+          <p class="product-note">
+            Online payments coming soon. To order now, reach us at{' '}
+            <a href="mailto:lighthouseboston@gmail.com">lighthouseboston@gmail.com</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- More products -->
+    <div class="more-products container">
+      <p class="more-label">More from the Shop</p>
+      <div class="more-grid">
+        {fallbackProducts
+          .filter(p => p.slug !== slug)
+          .slice(0, 3)
+          .map(p => (
+            <a href={`/shop/${p.slug}`} class="more-card">
+              <div class="more-img">
+                <img src={p.image} alt={p.name} loading="lazy" />
+              </div>
+              <p class="more-name">{p.name}</p>
+              <p class="more-price">${p.price}</p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .product-main {
+    background: var(--section-bg);
+    min-height: 100vh;
+    padding-top: 80px;
+  }
+
+  .product-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(48px, 7vw, 100px);
+    align-items: start;
+    padding-top: clamp(48px, 7vw, 96px);
+    padding-bottom: clamp(64px, 8vw, 100px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .product-img-wrap {
+    position: relative; aspect-ratio: 3/4;
+    overflow: hidden; background: var(--bg-3);
+  }
+
+  .product-img-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover; filter: grayscale(50%);
+    transition: filter 0.5s ease;
+  }
+
+  .product-img-wrap:hover img { filter: grayscale(10%); }
+
+  .product-detail {
+    display: flex; flex-direction: column;
+    gap: 0; padding-top: 12px;
+  }
+
+  .back-link {
+    font-family: var(--font-heading); font-size: 12px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--text-muted); text-decoration: none;
+    margin-bottom: 40px; display: inline-block;
+    transition: color 0.2s ease;
+  }
+
+  .back-link:hover { color: var(--text); }
+
+  .product-category {
+    font-family: var(--font-heading); font-size: 11px;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 12px;
+  }
+
+  .product-name {
+    font-family: var(--font-display);
+    font-size: clamp(40px, 6vw, 80px);
+    text-transform: uppercase; color: var(--text);
+    line-height: 0.9; letter-spacing: -0.01em;
+    margin-bottom: 16px;
+  }
+
+  .product-price {
+    font-family: var(--font-heading);
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 600; color: var(--text);
+    letter-spacing: 0.04em; margin-bottom: 28px;
+  }
+
+  .product-desc {
+    font-family: var(--font-body); font-size: 16px;
+    line-height: 1.75; color: var(--text-muted);
+    font-weight: 300; margin-bottom: 40px; max-width: 400px;
+  }
+
+  .product-actions { display: flex; flex-direction: column; gap: 16px; }
+
+  .btn-cart {
+    font-family: var(--font-heading); font-size: 14px;
+    font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; padding: 16px 40px;
+    background: var(--btn-solid-bg); color: var(--btn-solid-text);
+    border: 1.5px solid var(--btn-solid-bg);
+    cursor: not-allowed; opacity: 0.4; width: fit-content;
+  }
+
+  .btn-cart--soldout { background: transparent; color: var(--text-muted); border-color: var(--border-2); }
+
+  .product-note {
+    font-family: var(--font-body); font-size: 13px;
+    color: var(--text-muted); font-weight: 300; line-height: 1.6;
+  }
+
+  .product-note a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ── More products ────────────────────────────────────── */
+  .more-products {
+    padding-top: clamp(48px, 6vw, 80px);
+    padding-bottom: clamp(80px, 10vw, 140px);
+  }
+
+  .more-label {
+    font-family: var(--font-heading); font-size: 11px;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 28px;
+  }
+
+  .more-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+  }
+
+  .more-card { text-decoration: none; }
+
+  .more-img {
+    aspect-ratio: 3/4; overflow: hidden;
+    background: var(--bg-3); margin-bottom: 12px;
+  }
+
+  .more-img img {
+    width: 100%; height: 100%;
+    object-fit: cover; filter: grayscale(80%);
+    transition: filter 0.4s ease, transform 0.5s ease;
+  }
+
+  .more-card:hover .more-img img { filter: grayscale(30%); transform: scale(1.04); }
+
+  .more-name {
+    font-family: var(--font-display); font-size: 18px;
+    text-transform: uppercase; color: var(--text);
+    line-height: 1; margin-bottom: 4px;
+    transition: opacity 0.2s ease;
+  }
+
+  .more-card:hover .more-name { opacity: 0.6; }
+
+  .more-price {
+    font-family: var(--font-heading); font-size: 13px;
+    color: var(--text-muted); font-weight: 500;
+  }
+
+  @media (max-width: 768px) {
+    .product-inner {
+      grid-template-columns: 1fr;
+      padding-top: 32px;
+      gap: 32px;
+    }
+    .product-img-wrap { aspect-ratio: 4/3; }
+    .more-grid { grid-template-columns: repeat(2, 1fr); }
+    .product-name { font-size: clamp(36px, 10vw, 60px); }
+    .back-link { margin-bottom: 24px; }
+  }
+
+  @media (max-width: 480px) {
+    .more-grid { grid-template-columns: 1fr; max-width: 300px; }
+    .btn-cart { width: 100%; text-align: center; }
+  }
+</style>
